@@ -1,0 +1,5 @@
+Source: https://github.com/cognizant-ai-labs/agentic-web
+Path: skills/agentify-website
+Commit: e648b7ec701aa0150bdbca7f5029135aa7d876b5
+Vendored: 2026-12-07
+License: Apache-2.0 (see LICENSE). Do not edit files in this folder; re-vendor instead.
