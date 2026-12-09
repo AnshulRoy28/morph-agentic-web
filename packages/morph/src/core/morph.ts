@@ -150,6 +150,11 @@ export function createMorph() {
       return workspace;
     },
 
+    /** Remove every panel (the UI's clear button; same as clear_workspace). */
+    clear() {
+      setWorkspace([]);
+    },
+
     /** Remove one panel (the UI's dismiss button). */
     dismiss(key: number) {
       setWorkspace(workspace.filter(w => w.key !== key));
