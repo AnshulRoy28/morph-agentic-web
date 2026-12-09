@@ -3,7 +3,9 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { store, CATEGORIES, REPORT_KINDS, type Category, type InvoiceStatus, type ReportKind } from "./store";
 import * as F from "./components/features";
-import { Card, Refused, Select, button, cap, ghost, inr, monthLabel, quarterLabel, useStoreVersion } from "./components/ui";
+import { Card, Refused, Select, button, cap, ghost, inr, monthLabel, quarterLabel } from "./components/ui";
+import { MorphWorkspace } from "@morph/sdk/react";
+import { DEMO_PROFILES, layoutPrefs, loadDemoProfile, usage } from "./morph/registry";
 
 const months = store.months();
 const quarters = store.quarters();
@@ -19,27 +21,42 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** The adaptive dashboard: fixed notice, what the assistant composed, then the personal grid. */
 function Dashboard() {
-  useStoreVersion();
-  const inv = store.listInvoices({ status: "unpaid" });
   return (
     <Page title="Dashboard">
-      <div role="note" className="rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-900">
-        New: e-invoicing (IRN) support is coming soon. Your GST filings stay where they are under Tax / GST.
-      </div>
-      <div className="grid gap-4 md:grid-cols-3">
-        <F.ExpenseSummaryCard month={store.currentMonth} />
-        <Card title="Receivables">
-          <p className="text-3xl font-semibold">{inv.ok ? inr(inv.outstanding) : "—"}</p>
-          <p className="mt-1 text-sm text-slate-500">{inv.ok ? inv.invoices.length : 0} invoices awaiting payment · see Invoices</p>
-        </Card>
-        <Card title="Getting started">
-          <ul className="list-disc pl-5 text-sm text-slate-600">
-            <li>Connect your bank (coming soon)</li><li>Invite your accountant</li><li>Set monthly budgets in Settings</li>
-          </ul>
-        </Card>
-      </div>
+      <MorphWorkspace
+        fixed={<div role="note" className="rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-900">
+          New: e-invoicing (IRN) support is coming soon. Your GST filings stay where they are under Tax / GST.
+        </div>}
+        emptyHint={<p className="morph-note">Ask Ledgerly for what you need and it appears here.</p>}
+      />
     </Page>
+  );
+}
+
+/** Personalization controls: the user can see, reset and turn off what Morph learns. */
+function Personalization() {
+  const [on, setOn] = useState(usage.isEnabled());
+  const [msg, setMsg] = useState("");
+  const run = (text: string, task: () => Promise<void> | void) => async () => { await task(); setMsg(text); };
+  return (
+    <Card title="Personalized dashboard">
+      <p className="mb-3 text-sm text-slate-600">Ledgerly orders your dashboard by which panels you use. Usage stays in this browser.</p>
+      <div className="flex flex-wrap gap-2">
+        <button className={ghost} onClick={run(on ? "Personalization is off." : "Personalization is on.", () => { usage.setEnabled(!on); setOn(!on); })}>
+          {on ? "Turn off personalization" : "Turn on personalization"}</button>
+        <button className={ghost} onClick={run("Usage data cleared. Reload to see the default order.", () => usage.clear())}>Clear my usage data</button>
+        <button className={ghost} onClick={run("Layout reset.", () => layoutPrefs.reset())}>Reset layout</button>
+      </div>
+      <p className="mt-3 text-xs text-slate-500">Demo profiles (replace usage data, then reload):</p>
+      <div className="mt-1 flex flex-wrap gap-2">
+        {(Object.keys(DEMO_PROFILES) as (keyof typeof DEMO_PROFILES)[]).map(p => (
+          <button key={p} className={ghost} onClick={run(`Loaded the ${p} profile. Reload to see it.`, () => loadDemoProfile(p))}>{cap(p)}</button>
+        ))}
+      </div>
+      {msg && <p role="status" className="mt-2 text-sm text-emerald-700">{msg}</p>}
+    </Card>
   );
 }
 
@@ -164,6 +181,7 @@ function Settings() {
         <F.BudgetTracker />
         <BudgetForm />
       </div>
+      <Personalization />
     </Page>
   );
 }
