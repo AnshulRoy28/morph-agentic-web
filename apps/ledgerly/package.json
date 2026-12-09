@@ -4,12 +4,15 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
+    "prepare-agent": "node scripts/copy-runtime.mjs && tsx scripts/sync-agent-tools.ts && node ../../vendor/agentify-website/scripts/build_network.mjs public/ledgerly.hocon --manifest public/agent-manifest.json",
+    "predev": "npm run prepare-agent",
     "dev": "vite",
-    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "build": "npm run prepare-agent && tsc --noEmit -p tsconfig.json && vite build",
     "preview": "vite preview",
     "test": "vitest run"
   },
   "dependencies": {
+    "@morph/sdk": "^0.0.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

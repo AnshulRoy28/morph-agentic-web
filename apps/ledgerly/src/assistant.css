@@ -1,0 +1,76 @@
+/* From vendor/agentify-website/templates/assistant.css (Apache-2.0), set to Ledgerly's palette
+   and laid out as a side panel; plus styles for the Morph workspace (morph-* classes). */
+
+#agent-app {
+  --ns-font: ui-sans-serif, system-ui, sans-serif;
+  --ns-bg: #ffffff;
+  --ns-fg: #1e293b;
+  --ns-primary: #4338ca;
+  --ns-accent: #4338ca;
+  --ns-border: #e2e8f0;
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #f1f5f9;
+  --ns-muted: #64748b;
+}
+
+/* Side panel: chat above, agent trace below. */
+.assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(560px, calc(100vh - 260px)); }
+#agent-app .ns-chat { background: var(--ns-bg); }
+
+/* Undo site-wide form rules on the runtime's own controls (Tailwind preflight resets too). */
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+#agent-app .ns-w-label { font-family: inherit; }
+#agent-app .ns-widget label { margin: 0; }
+#agent-app .ns-w-radio label,
+#agent-app .ns-w-multi label,
+#agent-app .ns-w-toggle { font-weight: 400; }
+#agent-app .ns-w-toggle { font-size: 13px; }
+#agent-app button { margin: 0; }
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover { background: transparent; }
+#agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
+#agent-app .ns-consent { background: #fffbeb; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+
+/* Confirmation dialogs (site.ts and the runtime) live under <body>. */
+body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
+body > dialog button { margin-right: 8px; }
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px system-ui, sans-serif; margin: auto; }
+.assistant-review::backdrop { background: rgb(15 23 42 / 0.4); }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
+.assistant-review dt { font-weight: 600; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review details { margin: 12px 0; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.assistant-review button { padding: 6px 14px; border-radius: 6px; background: #4338ca; color: #fff; font-weight: 500; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+
+@media (max-width: 760px) {
+  .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
+  .assistant-review dd { margin-bottom: 8px; }
+}
+
+/* Morph workspace */
+.morph-workspace { display: flex; flex-direction: column; gap: 24px; }
+.morph-section-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.morph-section-title { font-size: 1rem; font-weight: 600; color: #0f172a; }
+.morph-ondemand { border: 2px solid #c7d2fe; background: #eef2ff; border-radius: 12px; padding: 16px; }
+.morph-ondemand-list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); }
+.morph-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; }
+.morph-widget-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.morph-widget-title { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; }
+.morph-widget-title:focus { outline: 2px solid #4338ca; outline-offset: 2px; }
+.morph-widget-controls { display: flex; gap: 4px; }
+.morph-btn { font-size: 0.75rem; padding: 2px 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #334155; }
+.morph-btn:hover:not(:disabled) { background: #f1f5f9; }
+.morph-btn:disabled { opacity: 0.4; }
+.morph-note { font-size: 0.75rem; color: #64748b; }
+.morph-error { color: #be123c; font-size: 0.875rem; }

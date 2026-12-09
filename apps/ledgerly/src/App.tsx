@@ -1,5 +1,44 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
+import { MorphProvider } from "@morph/sdk/react";
 import { ROUTES } from "./pages";
+import { layoutPrefs, morph } from "./morph/registry";
+import { AssistantMount } from "./morph/site";
+
+/**
+ * The assistant mount from templates/assistant-section.html. Memoized with no props so React
+ * never re-renders it: the runtime owns everything inside #agent-app.
+ */
+const Assistant = memo(function Assistant() {
+  useEffect(() => { void AssistantMount.start(); }, []);
+  return (
+    <section id="assistant" className="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading" className="text-base font-semibold text-slate-900">Ask Ledgerly</h2>
+      <p className="mt-1 text-sm text-slate-600">Say what you need; the right panels appear on your dashboard.</p>
+      <p className="mt-1 text-xs text-slate-500">Your messages and this page's data go to the AI provider you choose in the settings below. You confirm anything that changes your books before it happens.</p>
+      <p id="assistant-status" role="status" className="mt-2 text-xs text-slate-500">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div className="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  );
+});
+
+/** When the assistant shows a new panel, bring the user to the dashboard where it appears. */
+function useFollowCompose() {
+  useEffect(() => {
+    let newest = morph.workspace().at(-1)?.key ?? 0;
+    return morph.onCompose(ws => {
+      const key = ws.at(-1)?.key ?? 0;
+      if (key > newest && !location.hash.startsWith("#/dashboard")) location.hash = "#/dashboard";
+      newest = Math.max(newest, key);
+    });
+  }, []);
+}
 
 function useHashRoute() {
   const read = () => window.location.hash.replace(/^#\/?/, "") || "dashboard";
@@ -38,7 +77,9 @@ export function App() {
   const route = ROUTES.find(r => r.path === path) ?? ROUTES[0];
   const showClicks = new URLSearchParams(window.location.search).get("clicks") === "1";
   useEffect(() => { document.title = `${route.label} · Ledgerly`; }, [route]);
+  useFollowCompose();
   return (
+    <MorphProvider morph={morph} prefs={layoutPrefs}>
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3">
         <a href="#/dashboard" className="text-lg font-bold text-indigo-700">Ledgerly</a>
@@ -59,8 +100,12 @@ export function App() {
           </ul>
         </nav>
         <main className="min-w-0 flex-1 p-6"><route.Page /></main>
+        <aside aria-label="Assistant" className="w-[380px] shrink-0 border-l border-slate-200 bg-white p-4">
+          <div className="sticky top-4"><Assistant /></div>
+        </aside>
       </div>
       {showClicks && <ClickCounter />}
     </div>
+    </MorphProvider>
   );
 }
