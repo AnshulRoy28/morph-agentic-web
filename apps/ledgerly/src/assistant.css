@@ -63,7 +63,7 @@ body > dialog button { margin-right: 8px; }
 .morph-section-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .morph-section-title { font-size: 1rem; font-weight: 600; color: #0f172a; }
 .morph-ondemand { border: 2px solid #c7d2fe; background: #eef2ff; border-radius: 12px; padding: 16px; }
-.morph-ondemand-list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.morph-ondemand-list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); }
 .morph-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; }
 .morph-widget-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .morph-widget-title { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; }
