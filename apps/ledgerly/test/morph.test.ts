@@ -1,11 +1,10 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createMorph } from "@morph/sdk";
 import { COMPONENTS, DATA_ACTIONS, registerCatalog } from "../src/morph/catalog";
 import { AssistantMount } from "../src/morph/site";
 import { store } from "../src/store";
+import manifest from "../public/agent-manifest.json";
 
-const manifest = JSON.parse(readFileSync(new URL("../public/agent-manifest.json", import.meta.url), "utf8"));
 const morph = registerCatalog(createMorph(), () => () => null);
 
 describe("catalog", () => {
