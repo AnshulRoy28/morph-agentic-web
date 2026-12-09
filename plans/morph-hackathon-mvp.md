@@ -10,7 +10,7 @@
 | Spec | MVP Profile 0.3 — https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md |
 | Reference | https://github.com/cognizant-ai-labs/agentic-web (agentify-website skill, runtime, Marrow Point examples) |
 | Workflow | git + GitHub CLI available → branch/PR per step. Repo does not exist yet (created in Step 1). |
-| Status | S1 done 2026-12-07 (repo https://github.com/AnshulRoy28/morph-agentic-web, CI green). S2 (#2) + S3 (#1) merged 2026-12-09; baseline 15 clicks / 8 page views. S4 (#3) + S6 (#5) merged 2026-12-09. Next: S5 (S9 optional) |
+| Status | S1 done 2026-12-07 (repo https://github.com/AnshulRoy28/morph-agentic-web, CI green). S2 (#2) + S3 (#1) merged 2026-12-09; baseline 15 clicks / 8 page views. S4 (#3) + S6 (#5) merged 2026-12-09. S5 (#6) merged 2026-12-09: 24 tools, check_partner OK; live model turn not yet tested. Next: S7 (S9 optional) |
 
 ---
 
