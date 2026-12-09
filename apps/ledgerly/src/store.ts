@@ -175,7 +175,8 @@ export function createStore(today: string = new Date().toISOString().slice(0, 10
       return { ok: true as const, invoices: list, outstanding: list.filter(v => !v.paid).reduce((s, v) => s + v.total, 0), version };
     },
 
-    createInvoice(draft: { customer: string; amount: number; gstRate: number; dueDate: string; issueDate?: string }) {
+    /** Read-only check createInvoice runs first; the confirm dialog shows its result. */
+    checkInvoiceDraft(draft: { customer: string; amount: number; gstRate: number; dueDate: string; issueDate?: string }) {
       const customer = typeof draft.customer === "string" ? draft.customer.trim() : "";
       const issueDate = draft.issueDate ?? today;
       if (!customer || customer.length > 80) return refuse("Enter a customer name (up to 80 characters).", "customer");
@@ -183,20 +184,34 @@ export function createStore(today: string = new Date().toISOString().slice(0, 10
       if (!(GST_RATES as readonly number[]).includes(draft.gstRate)) return refuse(`GST rate must be one of ${GST_RATES.join(", ")}%.`, "gstRate");
       if (!isDate(issueDate)) return refuse("Issue date must be YYYY-MM-DD.", "issueDate");
       if (!isDate(draft.dueDate) || draft.dueDate < issueDate) return refuse("Due date must be a date on or after the issue date.", "dueDate");
-      const invoice: Invoice = { id: `i${invoices.length + 1}`, number: `INV-${issueDate.slice(0, 4)}-${String(invoices.length + 1).padStart(3, "0")}`, customer, issueDate, dueDate: draft.dueDate, amount: draft.amount, gstRate: draft.gstRate, paid: false };
+      const gst = Math.round((draft.amount * draft.gstRate) / 100);
+      return { ok: true as const, customer, issueDate, dueDate: draft.dueDate, amount: draft.amount, gstRate: draft.gstRate, gst, total: draft.amount + gst };
+    },
+
+    createInvoice(draft: { customer: string; amount: number; gstRate: number; dueDate: string; issueDate?: string }) {
+      const c = api.checkInvoiceDraft(draft);
+      if (!c.ok) return c;
+      const invoice: Invoice = { id: `i${invoices.length + 1}`, number: `INV-${c.issueDate.slice(0, 4)}-${String(invoices.length + 1).padStart(3, "0")}`, customer: c.customer, issueDate: c.issueDate, dueDate: c.dueDate, amount: c.amount, gstRate: c.gstRate, paid: false };
       invoices.push(invoice);
       changed();
       return { ok: true as const, invoice: view(invoice), version };
     },
 
-    markInvoicePaid(id: string, expectedVersion: number) {
+    /** Read-only check markInvoicePaid runs first. */
+    checkMarkPaid(id: string, expectedVersion: number) {
       const inv = invoices.find(i => i.id === id);
       if (!inv) return refuse(`No invoice with id ${id}.`, "id");
       if (expectedVersion !== version) return refuse(`The data changed (version ${version}, expected ${expectedVersion}). Read it again.`, "expectedVersion");
       if (inv.paid) return refuse(`${inv.number} is already paid.`, "id");
-      inv.paid = true;
+      return { ok: true as const, invoice: view(inv) };
+    },
+
+    markInvoicePaid(id: string, expectedVersion: number) {
+      const c = api.checkMarkPaid(id, expectedVersion);
+      if (!c.ok) return c;
+      invoices.find(i => i.id === id)!.paid = true;
       changed();
-      return { ok: true as const, invoice: view(inv), version };
+      return { ok: true as const, invoice: view(invoices.find(i => i.id === id)!), version };
     },
 
     getGstSummary({ quarter }: { quarter: string }) {
@@ -233,9 +248,16 @@ export function createStore(today: string = new Date().toISOString().slice(0, 10
       };
     },
 
-    setBudget(category: Category, amount: number) {
+    /** Read-only check setBudget runs first. */
+    checkBudget(category: Category, amount: number) {
       if (!CATEGORIES.includes(category)) return refuse(`Unknown category: ${category}.`, "category");
       if (!Number.isInteger(amount) || amount < 0 || amount > 100_000_000) return refuse("Budget must be whole rupees between 0 and 10,00,00,000.", "amount");
+      return { ok: true as const, category, current: budgets[category], amount };
+    },
+
+    setBudget(category: Category, amount: number) {
+      const c = api.checkBudget(category, amount);
+      if (!c.ok) return c;
       budgets[category] = amount;
       changed();
       return { ok: true as const, category, budget: amount, version };
