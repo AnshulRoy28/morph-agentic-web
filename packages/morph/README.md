@@ -47,6 +47,16 @@ export function registerActions(actions) {
 | `workspace()`, `onCompose(fn)`, `dismiss(key)` | On-demand panel state (max 6, oldest dropped). Renderers subscribe. |
 | `setRankProvider(p)`, `rank(ids)`, `track(e)` | Personalization hook; without a provider, `rank` keeps registry order. |
 
+## React binding (`@morph/sdk/react`)
+
+```tsx
+<MorphProvider morph={morph}>
+  <MorphWorkspace fixed={<Header />} />
+</MorphProvider>
+```
+
+Three layers: the **fixed** slot never moves; the **on-demand** panel shows what `show_*` composed (dismiss, "Pin to my dashboard", clear), announces it politely and moves focus to its heading; the **personal** grid lists `layer: "personal"` components plus pins. Grid order = pins (in pin order, ↑/↓ buttons) then `rank()`, computed **once per session**, minus hidden. Pins and hides persist in `localStorage` (`createLayoutPrefs`); "Reset layout" clears them. Personal widgets render with their schema's `default` values as props. A widget that throws is contained. Widgets report `view` and `interact` events through `morph.track`. Unstyled: style the `morph-*` classes.
+
 ## Safety model
 
 The model can only show components that were registered, because only registered ids become tools. The runtime validates arguments against each `inputSchema` before `execute` runs and asks the user before every `irreversible` action. Morph never calls a data action itself.
