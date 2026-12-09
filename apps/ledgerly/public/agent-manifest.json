@@ -1,0 +1,100 @@
+{
+  "brand": "Ledgerly Assistant",
+  "networks": [
+    {
+      "name": "ledgerly",
+      "front_man": "ledgerly_morph",
+      "hocon": "./ledgerly.network.json",
+      "description": "Ask for what you need — expenses, GST, invoices, budgets — and Ledgerly lays it out on your dashboard.",
+      "tags": [
+        "agentified-website",
+        "morph",
+        "finance"
+      ],
+      "sample_queries": [
+        "Show my expenses this month vs last month and let me download the report.",
+        "What GST do I owe this quarter and which invoices are unpaid?",
+        "I'm over budget on travel — show me where.",
+        "File my GST return on the government portal."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "ledgerly",
+    "front_man": "ledgerly_morph",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#4338ca"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "ledgerly",
+        "front_man": "ledgerly_morph",
+        "aliases": [
+          "ledgerly",
+          "ledgerly_morph"
+        ],
+        "url": "ledgerly"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_context",
+      "summarize_expenses",
+      "compare_months",
+      "get_expenses",
+      "get_budgets",
+      "list_invoices",
+      "get_gst_summary",
+      "list_vendors",
+      "export_report",
+      "create_invoice",
+      "mark_invoice_paid",
+      "set_budget",
+      "show_expense_summary",
+      "show_month_comparison",
+      "show_category_breakdown",
+      "show_expense_table",
+      "show_budget_tracker",
+      "show_invoice_list",
+      "show_invoice_form",
+      "show_gst_summary",
+      "show_vendor_list",
+      "show_report_download",
+      "clear_workspace",
+      "get_workspace"
+    ]
+  }
+}
